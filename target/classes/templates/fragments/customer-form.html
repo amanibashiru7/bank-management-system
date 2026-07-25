@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Reusable customer add/edit modal. Params: dto, genders list, action URL -->
+<div th:fragment="customerModal(customerDto, genders, action)" class="modal-overlay" id="customerModal">
+    <div class="modal modal-lg">
+        <div class="modal-head">
+            <h3 id="customerModalTitle"><i class="bi bi-person-plus"></i> Register Customer</h3>
+            <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+        </div>
+        <form th:action="@{${action}}" method="post" th:object="${customerDto}">
+            <input type="hidden" th:field="*{id}">
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" th:field="*{firstName}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Middle Name</label>
+                        <input type="text" th:field="*{middleName}">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" th:field="*{lastName}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select th:field="*{gender}">
+                            <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" th:field="*{dateOfBirth}">
+                        <span class="field-error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>National ID</label>
+                        <input type="text" th:field="*{nationalId}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('nationalId')}" th:errors="*{nationalId}"></span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" th:field="*{phone}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" th:field="*{email}">
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" th:field="*{city}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea th:field="*{address}" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Photo URL (optional)</label>
+                    <input type="text" th:field="*{photo}" placeholder="https://...">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-light" onclick="closeModal('customerModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Customer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

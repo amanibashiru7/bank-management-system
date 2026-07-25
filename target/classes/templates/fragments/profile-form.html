@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Reusable profile + change password content. Params: currentUser, changePasswordDto, action URL -->
+<div th:fragment="profileContent(currentUser, changePasswordDto, action)" class="grid-2">
+    <div class="card">
+        <div class="profile-head">
+            <div class="profile-avatar" th:text="${#strings.substring(currentUser.fullName,0,1)}">A</div>
+            <div>
+                <h2 th:text="${currentUser.fullName}">Name</h2>
+                <span class="badge badge-blue" th:text="${currentUser.role}">ROLE</span>
+            </div>
+        </div>
+        <table class="detail-table">
+            <tr><th>Username</th><td th:text="${currentUser.username}">user</td></tr>
+            <tr><th>Email</th><td th:text="${currentUser.email}">email</td></tr>
+            <tr><th>Phone</th><td th:text="${currentUser.phone}">phone</td></tr>
+            <tr><th>Status</th><td>
+                <span class="badge" th:classappend="${currentUser.enabled}?'badge-green':'badge-gray'"
+                      th:text="${currentUser.enabled}?'Active':'Inactive'">Active</span>
+            </td></tr>
+            <tr><th>Member Since</th><td th:text="${#temporals.format(currentUser.createdAt,'dd MMM yyyy')}">date</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h3><i class="bi bi-shield-lock"></i> Change Password</h3></div>
+        <form th:action="@{${action}}" method="post" th:object="${changePasswordDto}" class="form-padded">
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" th:field="*{currentPassword}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" th:field="*{newPassword}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" th:field="*{confirmPassword}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Update Password</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

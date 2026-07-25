@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Details')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: adminSidebar('customers')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Customer Details')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <a th:href="@{/admin/customers}" class="btn btn-light btn-sm mb"><i class="bi bi-arrow-left"></i> Back</a>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="profile-head">
+                    <div class="profile-avatar" th:text="${#strings.substring(customer.firstName,0,1)}">A</div>
+                    <div>
+                        <h2 th:text="${customer.fullName}">Name</h2>
+                        <span class="badge" th:classappend="${customer.status.name()=='ACTIVE'}?'badge-green':'badge-gray'"
+                              th:text="${customer.status}">status</span>
+                    </div>
+                </div>
+                <table class="detail-table">
+                    <tr><th>National ID</th><td th:text="${customer.nationalId}">NID</td></tr>
+                    <tr><th>Gender</th><td th:text="${customer.gender}">gender</td></tr>
+                    <tr><th>Date of Birth</th><td th:text="${customer.dateOfBirth}">dob</td></tr>
+                    <tr><th>Phone</th><td th:text="${customer.phone}">phone</td></tr>
+                    <tr><th>Email</th><td th:text="${customer.email}">email</td></tr>
+                    <tr><th>Address</th><td th:text="${customer.address}">addr</td></tr>
+                    <tr><th>City</th><td th:text="${customer.city}">city</td></tr>
+                    <tr><th>Registered</th><td th:text="${#temporals.format(customer.registrationDate,'dd MMM yyyy, HH:mm')}">date</td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h3><i class="bi bi-wallet2"></i> Accounts</h3></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Account #</th><th>Type</th><th>Balance</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${customer.accounts}">
+                            <td th:text="${a.accountNumber}">acc</td>
+                            <td th:text="${a.accountType}">type</td>
+                            <td th:text="${'TZS ' + #numbers.formatDecimal(a.balance,1,'COMMA',2,'POINT')}">0</td>
+                            <td><span th:replace="~{fragments/layout :: accountStatus(${a.status})}">status</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(customer.accounts)}"><td colspan="4" class="empty">No accounts</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

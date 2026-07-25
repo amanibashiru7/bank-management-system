@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('customers')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Customers')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="card">
+            <div class="card-head">
+                <h3><i class="bi bi-people"></i> Customers</h3>
+                <div class="card-actions">
+                    <form th:action="@{/teller/customers}" method="get" class="search-bar">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="q" th:value="${q}" placeholder="Search by name, NID, phone...">
+                    </form>
+                    <button class="btn btn-primary" onclick="openCustomerModal()">
+                        <i class="bi bi-plus-lg"></i> Register Customer
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr><th>#</th><th>Full Name</th><th>National ID</th><th>Phone</th><th>City</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c,iter : ${customers.content}">
+                        <td th:text="${iter.count + (customers.number * customers.size)}">1</td>
+                        <td th:text="${c.fullName}">Name</td>
+                        <td th:text="${c.nationalId}">NID</td>
+                        <td th:text="${c.phone}">phone</td>
+                        <td th:text="${c.city}">city</td>
+                        <td><span class="badge" th:classappend="${c.status.name()=='ACTIVE'}?'badge-green':'badge-gray'"
+                                  th:text="${c.status}">status</span></td>
+                        <td class="actions">
+                            <a th:href="@{'/teller/customers/view/' + ${c.id}}" class="icon-btn" title="View"><i class="bi bi-eye"></i></a>
+                            <a th:href="@{'/teller/customers/edit/' + ${c.id}}" class="icon-btn" title="Edit"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${customers.empty}"><td colspan="7" class="empty">No customers found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{fragments/layout :: pagination(${customers}, '/teller/customers', ${q})}"></div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/customer-form :: customerModal(${customerDto}, ${genders}, '/teller/customers/save')}"></div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script th:inline="javascript">
+    function openCustomerModal() {
+        document.getElementById('customerModalTitle').innerHTML = '<i class="bi bi-person-plus"></i> Register Customer';
+        openModal('customerModal');
+    }
+    const openFlag = /*[[${openModal}]]*/ false;
+    if (openFlag) {
+        const isEdit = /*[[${customerDto != null and customerDto.id != null}]]*/ false;
+        document.getElementById('customerModalTitle').innerHTML = isEdit
+            ? '<i class="bi bi-pencil"></i> Edit Customer'
+            : '<i class="bi bi-person-plus"></i> Register Customer';
+        openModal('customerModal');
+    }
+</script>
+</body>
+</html>

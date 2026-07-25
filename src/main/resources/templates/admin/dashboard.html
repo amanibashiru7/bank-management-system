@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: adminSidebar('dashboard')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Admin Dashboard')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <!-- Stat cards -->
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalCustomers}">0</div>
+                    <div class="stat-label">Total Customers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalAccounts}">0</div>
+                    <div class="stat-label">Total Accounts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.activeAccounts}">0</div>
+                    <div class="stat-label">Active Accounts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="bi bi-snow"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.frozenAccounts}">0</div>
+                    <div class="stat-label">Frozen Accounts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-arrow-down-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayDeposits,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Deposits</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="bi bi-arrow-up-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayWithdrawals,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Withdrawals</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="bi bi-arrow-left-right"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayTransfers,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Transfers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-person-badge"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalTellers}">0</div>
+                    <div class="stat-label">Total Tellers</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-row">
+            <div class="chart-box">
+                <h3 class="chart-title">Monthly Deposits vs Withdrawals</h3>
+                <canvas id="barChart" height="120"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3 class="chart-title">Monthly Transactions</h3>
+                <canvas id="lineChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent tables -->
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-head">
+                    <h3><i class="bi bi-clock-history"></i> Recent Transactions</h3>
+                    <a th:href="@{/admin/transactions}" class="link">View all</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Reference</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${recentTransactions}">
+                            <td th:text="${t.referenceNumber}">REF</td>
+                            <td><span class="badge" th:classappend="${t.type.name().startsWith('DEPOSIT') or t.type.name()=='TRANSFER_IN'}?'badge-green':'badge-red'"
+                                      th:text="${t.type}">TYPE</span></td>
+                            <td th:text="${#numbers.formatDecimal(t.amount,1,'COMMA',2,'POINT')}">0</td>
+                            <td th:text="${#temporals.format(t.createdAt,'dd MMM, HH:mm')}">date</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentTransactions)}"><td colspan="4" class="empty">No transactions yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3><i class="bi bi-person-plus"></i> Recent Customers</h3>
+                    <a th:href="@{/admin/customers}" class="link">View all</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Name</th><th>National ID</th><th>City</th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${recentCustomers}">
+                            <td th:text="${c.fullName}">name</td>
+                            <td th:text="${c.nationalId}">NID</td>
+                            <td th:text="${c.city}">city</td>
+                            <td><span class="badge" th:classappend="${c.status.name()=='ACTIVE'}?'badge-green':'badge-gray'"
+                                      th:text="${c.status}">status</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentCustomers)}"><td colspan="4" class="empty">No customers yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script th:inline="javascript">
+    const months = /*[[${stats.months}]]*/ [];
+    const deposits = /*[[${stats.monthlyDeposits}]]*/ [];
+    const withdrawals = /*[[${stats.monthlyWithdrawals}]]*/ [];
+    const txCounts = /*[[${stats.monthlyTransactionCounts}]]*/ [];
+
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                { label: 'Deposits', data: deposits, backgroundColor: '#1976d2' },
+                { label: 'Withdrawals', data: withdrawals, backgroundColor: '#e53935' }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Transactions', data: txCounts,
+                borderColor: '#0d47a1', backgroundColor: 'rgba(13,71,161,.15)',
+                fill: true, tension: .3
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+</body>
+</html>

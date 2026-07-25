@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Spring National Bank'">Spring National Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ============ ADMIN SIDEBAR ============ -->
+<aside th:fragment="adminSidebar(active)" class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-bank2"></i> <span>Spring Bank</span>
+    </div>
+    <nav class="sidebar-nav">
+        <a th:href="@{/admin/dashboard}" th:classappend="${active=='dashboard'}?'active'">
+            <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <div class="nav-section">Management</div>
+        <a th:href="@{/admin/tellers}" th:classappend="${active=='tellers'}?'active'">
+            <i class="bi bi-person-badge"></i> Tellers</a>
+        <a th:href="@{/admin/customers}" th:classappend="${active=='customers'}?'active'">
+            <i class="bi bi-people"></i> Customers</a>
+        <a th:href="@{/admin/accounts}" th:classappend="${active=='accounts'}?'active'">
+            <i class="bi bi-wallet2"></i> Accounts</a>
+        <a th:href="@{/admin/transactions}" th:classappend="${active=='transactions'}?'active'">
+            <i class="bi bi-arrow-left-right"></i> Transactions</a>
+        <div class="nav-section">Insights</div>
+        <a th:href="@{/admin/reports}" th:classappend="${active=='reports'}?'active'">
+            <i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+        <a th:href="@{/admin/logs}" th:classappend="${active=='logs'}?'active'">
+            <i class="bi bi-clock-history"></i> Activity Logs</a>
+        <div class="nav-section">Account</div>
+        <a th:href="@{/admin/profile}" th:classappend="${active=='profile'}?'active'">
+            <i class="bi bi-person-circle"></i> Profile</a>
+    </nav>
+    <div class="sidebar-logout">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </form>
+    </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============ TELLER SIDEBAR ============ -->
+<aside th:fragment="tellerSidebar(active)" class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-bank2"></i> <span>Spring Bank</span>
+    </div>
+    <nav class="sidebar-nav">
+        <a th:href="@{/teller/dashboard}" th:classappend="${active=='dashboard'}?'active'">
+            <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <div class="nav-section">Banking</div>
+        <a th:href="@{/teller/customers}" th:classappend="${active=='customers'}?'active'">
+            <i class="bi bi-people"></i> Customers</a>
+        <a th:href="@{/teller/accounts}" th:classappend="${active=='accounts'}?'active'">
+            <i class="bi bi-wallet2"></i> Accounts</a>
+        <a th:href="@{/teller/transactions}" th:classappend="${active=='transactions'}?'active'">
+            <i class="bi bi-cash-coin"></i> Transactions</a>
+        <a th:href="@{/teller/transactions/history}" th:classappend="${active=='history'}?'active'">
+            <i class="bi bi-clock-history"></i> Transaction History</a>
+        <div class="nav-section">Account</div>
+        <a th:href="@{/teller/profile}" th:classappend="${active=='profile'}?'active'">
+            <i class="bi bi-person-circle"></i> Profile</a>
+    </nav>
+    <div class="sidebar-logout">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </form>
+    </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============ TOPBAR ============ -->
+<header th:fragment="topbar(title)" class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+        <button class="menu-toggle"><i class="bi bi-list"></i></button>
+        <span class="topbar-title" th:text="${title}">Title</span>
+    </div>
+    <div class="topbar-right">
+        <button id="darkModeToggle" class="btn btn-light btn-sm" title="Toggle dark mode">
+            <i class="bi bi-moon-stars"></i>
+        </button>
+        <div class="dropdown">
+            <button class="dropdown-toggle">
+                <span class="avatar" sec:authentication="name"
+                      th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">A</span>
+                <span sec:authentication="name">user</span>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu">
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/profile}"><i class="bi bi-person"></i> Profile</a>
+                <a sec:authorize="hasRole('TELLER')" th:href="@{/teller/profile}"><i class="bi bi-person"></i> Profile</a>
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ============ TOASTS ============ -->
+<div th:fragment="toasts" class="toast-container">
+    <div th:if="${success}" class="toast success">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success</span>
+    </div>
+    <div th:if="${error}" class="toast error">
+        <i class="bi bi-exclamation-circle"></i> <span th:text="${error}">Error</span>
+    </div>
+</div>
+
+<!-- ============ SPINNER ============ -->
+<div th:fragment="spinner" id="spinnerOverlay" class="spinner-overlay">
+    <div class="spinner"></div>
+</div>
+
+<!-- ============ ACCOUNT STATUS BADGE ============ -->
+<span th:fragment="accountStatus(status)" class="badge"
+      th:classappend="${status.name() == 'ACTIVE' ? 'badge-green' : (status.name() == 'FROZEN' ? 'badge-orange' : 'badge-gray')}"
+      th:text="${status}">status</span>
+
+<!-- ============ PAGINATION ============ -->
+<div th:fragment="pagination(page, baseUrl, query)" class="pagination" th:if="${page.totalPages > 1}">
+    <a th:if="${!page.first}" th:href="@{${baseUrl}(page=${page.number-1}, q=${query})}">&laquo; Prev</a>
+    <span th:if="${page.first}" class="disabled">&laquo; Prev</span>
+    <th:block th:each="i : ${#numbers.sequence(0, page.totalPages-1)}">
+        <a th:if="${i != page.number}" th:href="@{${baseUrl}(page=${i}, q=${query})}" th:text="${i+1}">1</a>
+        <span th:if="${i == page.number}" class="active" th:text="${i+1}">1</span>
+    </th:block>
+    <a th:if="${!page.last}" th:href="@{${baseUrl}(page=${page.number+1}, q=${query})}">Next &raquo;</a>
+    <span th:if="${page.last}" class="disabled">Next &raquo;</span>
+</div>
+
+<script th:fragment="scripts" th:src="@{/js/app.js}"></script>
+</body>
+</html>

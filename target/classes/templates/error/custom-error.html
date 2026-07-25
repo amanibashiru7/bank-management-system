@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card" style="text-align:center;padding:40px;">
+        <i class="bi bi-exclamation-triangle" style="font-size:60px;color:var(--warning);"></i>
+        <h1 style="color:var(--primary);" th:text="${errorTitle} ?: 'Error'">Error</h1>
+        <p style="color:var(--muted);" th:text="${errorMessage} ?: 'Something went wrong.'">Message</p>
+        <a th:href="@{/}" class="btn btn-primary btn-block" style="margin-top:16px;">
+            <i class="bi bi-house"></i> Back to Home
+        </a>
+    </div>
+</div>
+</body>
+</html>

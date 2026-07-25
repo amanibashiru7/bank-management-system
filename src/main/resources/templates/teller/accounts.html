@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accounts')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('accounts')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Accounts')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="card">
+            <div class="card-head">
+                <h3><i class="bi bi-wallet2"></i> Accounts</h3>
+                <div class="card-actions">
+                    <form th:action="@{/teller/accounts}" method="get" class="search-bar">
+                        <i class="bi bi-search"></i>
+                        <input type="text" name="q" th:value="${q}" placeholder="Search by account #, customer...">
+                    </form>
+                    <button class="btn btn-primary" onclick="openModal('accountModal')">
+                        <i class="bi bi-plus-lg"></i> Open Account
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr><th>#</th><th>Account Number</th><th>Customer</th><th>Type</th><th>Balance</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a,iter : ${accounts.content}">
+                        <td th:text="${iter.count + (accounts.number * accounts.size)}">1</td>
+                        <td th:text="${a.accountNumber}">acc</td>
+                        <td th:text="${a.customer.fullName}">cust</td>
+                        <td th:text="${a.accountType}">type</td>
+                        <td th:text="${'TZS ' + #numbers.formatDecimal(a.balance,1,'COMMA',2,'POINT')}">0</td>
+                        <td><span th:replace="~{fragments/layout :: accountStatus(${a.status})}">status</span></td>
+                    </tr>
+                    <tr th:if="${accounts.empty}"><td colspan="6" class="empty">No accounts found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{fragments/layout :: pagination(${accounts}, '/teller/accounts', ${q})}"></div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/account-form :: accountModal(${accountDto}, ${customers}, ${accountTypes}, '/teller/accounts/open')}"></div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

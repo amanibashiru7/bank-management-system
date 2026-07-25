@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Activity Logs')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: adminSidebar('logs')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Activity Logs')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="card">
+            <div class="card-head"><h3><i class="bi bi-clock-history"></i> Audit Trail</h3></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>User</th><th>Action</th><th>Details</th><th>Date</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${logs.content}">
+                        <td th:text="${l.username}">user</td>
+                        <td><span class="badge badge-blue" th:text="${l.action}">action</span></td>
+                        <td th:text="${l.details}">details</td>
+                        <td th:text="${#temporals.format(l.createdAt,'dd MMM yyyy, HH:mm:ss')}">date</td>
+                    </tr>
+                    <tr th:if="${logs.empty}"><td colspan="4" class="empty">No activity logged yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:replace="~{fragments/layout :: pagination(${logs}, '/admin/logs', '')}"></div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

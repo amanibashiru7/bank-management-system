@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receipt')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('transactions')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Transaction Receipt')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="receipt-actions no-print">
+            <a th:href="@{/teller/transactions}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> New Transaction</a>
+            <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print Receipt</button>
+        </div>
+
+        <div class="receipt" id="receipt">
+            <div class="receipt-header">
+                <i class="bi bi-bank2"></i>
+                <h2 th:text="${bankName}">Spring National Bank</h2>
+                <p>Official Transaction Receipt</p>
+            </div>
+            <div class="receipt-body">
+                <div class="receipt-row"><span>Reference Number</span><strong th:text="${tx.referenceNumber}">REF</strong></div>
+                <div class="receipt-row"><span>Customer Name</span><strong th:text="${customer.fullName}">name</strong></div>
+                <div class="receipt-row"><span>Account Number</span><strong th:text="${tx.accountNumber}">acc</strong></div>
+                <div class="receipt-row"><span>Transaction Type</span>
+                    <strong><span class="badge"
+                            th:classappend="${tx.type.name()=='DEPOSIT' or tx.type.name()=='TRANSFER_IN'}?'badge-green':'badge-red'"
+                            th:text="${tx.type}">type</span></strong></div>
+                <div class="receipt-row" th:if="${tx.counterpartyAccount != null}">
+                    <span>Counterparty Account</span><strong th:text="${tx.counterpartyAccount}">cp</strong></div>
+                <div class="receipt-row highlight"><span>Amount</span>
+                    <strong th:text="${'TZS ' + #numbers.formatDecimal(tx.amount,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="receipt-row"><span>Balance After</span>
+                    <strong th:text="${'TZS ' + #numbers.formatDecimal(tx.balanceAfter,1,'COMMA',2,'POINT')}">0</strong></div>
+                <div class="receipt-row" th:if="${tx.description != null and !tx.description.isEmpty()}">
+                    <span>Description</span><strong th:text="${tx.description}">desc</strong></div>
+                <div class="receipt-row"><span>Date</span><strong th:text="${#temporals.format(tx.createdAt,'dd MMM yyyy')}">date</strong></div>
+                <div class="receipt-row"><span>Time</span><strong th:text="${#temporals.format(tx.createdAt,'HH:mm:ss')}">time</strong></div>
+                <div class="receipt-row"><span>Teller</span><strong th:text="${tx.performedBy}">teller</strong></div>
+            </div>
+            <div class="receipt-footer">
+                <p>Thank you for banking with us.</p>
+                <p class="muted">This is a computer-generated receipt.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('dashboard')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Teller Dashboard')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalCustomers}">0</div>
+                    <div class="stat-label">Total Customers</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.totalAccounts}">0</div>
+                    <div class="stat-label">Total Accounts</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-arrow-down-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayDeposits,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Deposits</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="bi bi-arrow-up-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayWithdrawals,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Withdrawals</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="bi bi-arrow-left-right"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${'TZS ' + #numbers.formatDecimal(stats.todayTransfers,1,'COMMA',2,'POINT')}">0</div>
+                    <div class="stat-label">Today's Transfers</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="quick-actions">
+            <a th:href="@{/teller/customers}" class="quick-card"><i class="bi bi-person-plus"></i><span>Register Customer</span></a>
+            <a th:href="@{/teller/accounts}" class="quick-card"><i class="bi bi-wallet2"></i><span>Open Account</span></a>
+            <a th:href="@{/teller/transactions}" class="quick-card"><i class="bi bi-cash-coin"></i><span>New Transaction</span></a>
+            <a th:href="@{/teller/transactions/history}" class="quick-card"><i class="bi bi-clock-history"></i><span>History</span></a>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><h3><i class="bi bi-clock-history"></i> Recent Transactions</h3></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Reference</th><th>Account</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${recentTransactions}">
+                        <td th:text="${t.referenceNumber}">ref</td>
+                        <td th:text="${t.accountNumber}">acc</td>
+                        <td><span class="badge"
+                                  th:classappend="${t.type.name()=='DEPOSIT' or t.type.name()=='TRANSFER_IN'}?'badge-green':'badge-red'"
+                                  th:text="${t.type}">type</span></td>
+                        <td th:text="${'TZS ' + #numbers.formatDecimal(t.amount,1,'COMMA',2,'POINT')}">0</td>
+                        <td th:text="${#temporals.format(t.createdAt,'dd MMM, HH:mm')}">date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentTransactions)}"><td colspan="5" class="empty">No transactions yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

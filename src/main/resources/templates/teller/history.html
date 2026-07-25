@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transaction History')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('history')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Transaction History')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="card">
+            <div class="card-head">
+                <h3><i class="bi bi-clock-history"></i> Search History</h3>
+                <form th:action="@{/teller/transactions/history}" method="get" class="search-bar">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="accountNumber" th:value="${accountNumber}" placeholder="Enter account number...">
+                </form>
+            </div>
+
+            <div class="table-wrap" th:if="${transactions != null}">
+                <table class="table">
+                    <thead>
+                    <tr><th>Reference</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th><th>Performed By</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${transactions}">
+                        <td th:text="${t.referenceNumber}">ref</td>
+                        <td><span class="badge"
+                                  th:classappend="${t.type.name()=='DEPOSIT' or t.type.name()=='TRANSFER_IN'}?'badge-green':'badge-red'"
+                                  th:text="${t.type}">type</span></td>
+                        <td th:text="${'TZS ' + #numbers.formatDecimal(t.amount,1,'COMMA',2,'POINT')}">0</td>
+                        <td th:text="${'TZS ' + #numbers.formatDecimal(t.balanceAfter,1,'COMMA',2,'POINT')}">0</td>
+                        <td th:text="${t.description}">desc</td>
+                        <td th:text="${t.performedBy}">by</td>
+                        <td th:text="${#temporals.format(t.createdAt,'dd MMM yyyy, HH:mm')}">date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="7" class="empty">No transactions found for this account</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${transactions == null}" class="empty-state">
+                <i class="bi bi-search"></i>
+                <p>Enter an account number above to view its transaction history.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

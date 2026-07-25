@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: adminSidebar('reports')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('Reports')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="card">
+            <div class="card-head">
+                <h3><i class="bi bi-file-earmark-bar-graph"></i> Transaction Reports</h3>
+            </div>
+
+            <!-- Filters -->
+            <div class="report-filters">
+                <div class="tabs">
+                    <a th:href="@{/admin/reports(type='daily')}" class="tab" th:classappend="${reportType=='daily'}?'active'">Daily</a>
+                    <a th:href="@{/admin/reports(type='monthly')}" class="tab" th:classappend="${reportType=='monthly'}?'active'">Monthly</a>
+                </div>
+
+                <form th:if="${reportType=='daily'}" th:action="@{/admin/reports}" method="get" class="filter-form">
+                    <input type="hidden" name="type" value="daily">
+                    <input type="date" name="date" th:value="${date}">
+                    <button class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Apply</button>
+                </form>
+
+                <form th:if="${reportType=='monthly'}" th:action="@{/admin/reports}" method="get" class="filter-form">
+                    <input type="hidden" name="type" value="monthly">
+                    <input type="number" name="year" th:value="${year}" min="2000" max="2100" style="width:100px;">
+                    <select name="month">
+                        <option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}" th:text="${m}" th:selected="${m==month}"></option>
+                    </select>
+                    <button class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Apply</button>
+                </form>
+
+                <div class="export-buttons">
+                    <a th:href="@{/admin/reports/export/pdf(type=${reportType}, date=${date}, year=${year}, month=${month})}"
+                       class="btn btn-light btn-sm"><i class="bi bi-file-pdf"></i> PDF</a>
+                    <a th:href="@{/admin/reports/export/excel(type=${reportType}, date=${date}, year=${year}, month=${month})}"
+                       class="btn btn-light btn-sm"><i class="bi bi-file-excel"></i> Excel</a>
+                    <button class="btn btn-light btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+                </div>
+            </div>
+
+            <h4 class="report-title" th:text="${reportTitle}">Report</h4>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr><th>Reference</th><th>Account</th><th>Type</th><th>Amount</th><th>Performed By</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${transactions}">
+                        <td th:text="${t.referenceNumber}">ref</td>
+                        <td th:text="${t.accountNumber}">acc</td>
+                        <td th:text="${t.type}">type</td>
+                        <td th:text="${'TZS ' + #numbers.formatDecimal(t.amount,1,'COMMA',2,'POINT')}">0</td>
+                        <td th:text="${t.performedBy}">by</td>
+                        <td th:text="${#temporals.format(t.createdAt,'dd MMM yyyy, HH:mm')}">date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="6" class="empty">No transactions for this period</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

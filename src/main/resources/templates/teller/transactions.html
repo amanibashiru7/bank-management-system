@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transactions')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: tellerSidebar('transactions')}"></div>
+
+<main class="main">
+    <header th:replace="~{fragments/layout :: topbar('New Transaction')}"></header>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+
+    <div class="content">
+        <div class="tx-grid">
+            <!-- Deposit -->
+            <div class="card tx-card">
+                <div class="tx-head deposit"><i class="bi bi-arrow-down-circle"></i> Deposit</div>
+                <form th:action="@{/teller/transactions/deposit}" method="post" class="form-padded">
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" name="accountNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (TZS)</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" name="description" placeholder="Optional">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-lg"></i> Deposit</button>
+                </form>
+            </div>
+
+            <!-- Withdraw -->
+            <div class="card tx-card">
+                <div class="tx-head withdraw"><i class="bi bi-arrow-up-circle"></i> Withdraw</div>
+                <form th:action="@{/teller/transactions/withdraw}" method="post" class="form-padded">
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" name="accountNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (TZS)</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" name="description" placeholder="Optional">
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100"><i class="bi bi-check-lg"></i> Withdraw</button>
+                </form>
+            </div>
+
+            <!-- Transfer -->
+            <div class="card tx-card">
+                <div class="tx-head transfer"><i class="bi bi-arrow-left-right"></i> Transfer</div>
+                <form th:action="@{/teller/transactions/transfer}" method="post" class="form-padded">
+                    <div class="form-group">
+                        <label>From Account</label>
+                        <input type="text" name="accountNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>To Account</label>
+                        <input type="text" name="targetAccountNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (TZS)</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" name="description" placeholder="Optional">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i> Transfer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

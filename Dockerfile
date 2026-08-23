@@ -1,8 +1,8 @@
-# Stage 1: Build the application using Maven
-FROM eclipse-temurin:17-jdk-alpine AS build
+# Stage 1: Build the application with Maven installed in Docker
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY . .
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 # Stage 2: Run the application
 FROM eclipse-temurin:17-jdk-alpine
